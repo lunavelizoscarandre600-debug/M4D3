@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PARA MI AMORSHITO MADELEIN</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Lienzo de nieve delante de los regalos sin bloquear clics -->
+    <canvas id="bg-canvas" aria-hidden="true"></canvas>
+
+    <!-- Contenedor principal -->
+    <main class="calendar-wrapper">
+        <header class="calendar-header">
+            <span class="subtitle">PARA TI</span>
+            <h1>MI AMOR</h1>
+            <div class="header-divider"></div>
+            <button type="button" class="sound-toggle" id="sound-toggle" aria-pressed="true" aria-label="Alternar sonido">
+                SONIDO: ON
+            </button>
+
+            <!-- Guirnalda superior con luces cálidas -->
+            <div class="string-lights" aria-hidden="true">
+                <span class="light-bulb bulb-gold"></span>
+                <span class="light-bulb bulb-red"></span>
+                <span class="light-bulb bulb-pearl"></span>
+                <span class="light-bulb bulb-gold"></span>
+                <span class="light-bulb bulb-red"></span>
+                <span class="light-bulb bulb-pearl"></span>
+                <span class="light-bulb bulb-gold"></span>
+                <span class="light-bulb bulb-red"></span>
+                <span class="light-bulb bulb-pearl"></span>
+                <span class="light-bulb bulb-gold"></span>
+                <span class="light-bulb bulb-red"></span>
+                <span class="light-bulb bulb-pearl"></span>
+            </div>
+        </header>
+
+        <!-- Cuadrícula donde script.js inyectará las 31 cajas de regalo y la escena navideña -->
+        <section class="calendar-grid" id="calendar-grid" aria-label="Calendario de diciembre"></section>
+    </main>
+
+    <!-- Ventana modal con remate festivo preparada para el contenido de cada día -->
+    <div class="modal-overlay" id="gift-modal" aria-hidden="true">
+        <div class="modal-card">
+            <span class="modal-corner corner-tl" aria-hidden="true"></span>
+            <span class="modal-corner corner-tr" aria-hidden="true"></span>
+            <span class="modal-corner corner-bl" aria-hidden="true"></span>
+            <span class="modal-corner corner-br" aria-hidden="true"></span>
+
+            <button type="button" class="modal-close" id="close-modal" aria-label="Cerrar">&times;</button>
+            <div class="modal-header">
+                <span class="modal-day-badge" id="modal-day-label">DÍA 01</span>
+            </div>
+            <div class="modal-body" id="modal-content"></div>
+        </div>
+    </div>
+
+    <script src="node.js"></script>
+</body>
+</html>

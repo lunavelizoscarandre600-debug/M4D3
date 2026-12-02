@@ -1,0 +1,983 @@
+/* Variables de diseño: paleta festiva en rojo, blanco, tonos intermedios y dorado */
+:root {
+    --bg-fill: #240609;
+    --bg-header-top: #7f1d1d;
+    --bg-header-bottom: #450a0a;
+
+    /* Dorados festivos */
+    --gold-light: #fef08a;
+    --gold-main: #eab308;
+    --gold-rich: #d4af37;
+    --gold-dark: #92400e;
+
+    /* Tono 1: Rojo carmesí intenso */
+    --red-body-1: #991b1b;
+    --red-body-2: #dc2626;
+    --red-lid-1: #ef4444;
+    --red-lid-2: #b91c1c;
+
+    /* Tono 2: Blanco marfil / perla luminoso */
+    --white-body-1: #ffffff;
+    --white-body-2: #f1f5f9;
+    --white-lid-1: #ffffff;
+    --white-lid-2: #e2e8f0;
+
+    /* Tono 3: Intermedio rosado suave / crema festivo */
+    --rose-body-1: #ffe4e6;
+    --rose-body-2: #fda4af;
+    --rose-lid-1: #fff1f2;
+    --rose-lid-2: #fecdd3;
+
+    /* Pergamino para cartas románticas */
+    --parchment-top: #fdf6e3;
+    --parchment-mid: #f5e6c4;
+    --parchment-bottom: #e8d2a6;
+    --parchment-ink: #4a2511;
+    --parchment-accent: #8c3b19;
+
+    /* Corazón numerado */
+    --heart-color: #fff1f2;
+    --heart-text: #991b1b;
+
+    --text-light: #fffbeb;
+    --text-dark: #7f1d1d;
+    --text-muted: #fecaca;
+}
+
+/* Reset y configuración base */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+}
+
+html, body {
+    width: 100%;
+    min-height: 100vh;
+    background: radial-gradient(circle at top center, #450a0a 0%, var(--bg-fill) 85%);
+    color: var(--text-light);
+    overflow-x: hidden;
+    position: relative;
+}
+
+/* Nieve delante de los regalos sin bloquear clics ni hovers */
+#bg-canvas {
+    display: block;
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 20;
+}
+
+/* Contenedor principal con margen moderado alrededor */
+.calendar-wrapper {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    max-width: 1360px;
+    min-height: 100vh;
+    margin: 0 auto;
+    padding: 1rem 1.15rem 1.75rem;
+}
+
+/* Encabezado festivo rojo y dorado */
+.calendar-header {
+    position: relative;
+    z-index: 25;
+    text-align: center;
+    padding: 1.25rem 1rem 1.65rem;
+    margin-bottom: 0.85rem;
+    background: linear-gradient(180deg, var(--bg-header-top) 0%, var(--bg-header-bottom) 100%);
+    border: 1.5px solid rgba(234, 179, 8, 0.55);
+    border-radius: 10px;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+}
+
+.calendar-header .subtitle {
+    display: block;
+    font-size: 0.72rem;
+    letter-spacing: 0.38em;
+    color: var(--gold-light);
+    font-weight: 700;
+    margin-bottom: 0.25rem;
+}
+
+.calendar-header h1 {
+    font-size: clamp(1.85rem, 4vw, 2.9rem);
+    font-weight: 500;
+    letter-spacing: 0.25em;
+    color: #ffffff;
+    text-shadow: 0 2px 12px rgba(0, 0, 0, 0.4), 0 0 20px rgba(254, 240, 138, 0.3);
+}
+
+.header-divider {
+    width: 130px;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--gold-light), var(--gold-main), transparent);
+    margin: 0.65rem auto 0;
+}
+
+/* Botón discreto de sonido suave */
+.sound-toggle {
+    margin-top: 0.7rem;
+    padding: 0.3rem 0.85rem;
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.18em;
+    color: var(--gold-light);
+    background: rgba(36, 6, 9, 0.55);
+    border: 1px solid rgba(234, 179, 8, 0.5);
+    border-radius: 20px;
+    cursor: pointer;
+    transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+}
+
+.sound-toggle:hover {
+    background: rgba(234, 179, 8, 0.2);
+    border-color: var(--gold-light);
+    transform: translateY(-1px);
+}
+
+.sound-toggle.is-muted {
+    color: var(--text-muted);
+    background: rgba(15, 3, 5, 0.55);
+    border-color: rgba(254, 202, 202, 0.28);
+}
+
+/* =========================================================
+   GUIRNALDA SUPERIOR CON LUCES CÁLIDAS
+   ========================================================= */
+.string-lights {
+    position: relative;
+    display: flex;
+    justify-content: space-around;
+    align-items: flex-start;
+    width: 92%;
+    margin: 0.85rem auto 0;
+    padding-top: 8px;
+}
+
+.string-lights::before {
+    content: '';
+    position: absolute;
+    top: 2px;
+    left: 2%;
+    right: 2%;
+    height: 6px;
+    border-bottom: 1.5px solid rgba(254, 240, 138, 0.45);
+    border-radius: 50%;
+    pointer-events: none;
+}
+
+.light-bulb {
+    position: relative;
+    width: 9px;
+    height: 13px;
+    border-radius: 50% 50% 45% 45%;
+    animation: warm-bulb-glow 1.8s ease-in-out infinite alternate;
+}
+
+.light-bulb::before {
+    content: '';
+    position: absolute;
+    top: -3px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 5px;
+    height: 3px;
+    background: #9ca3af;
+    border-radius: 1px;
+}
+
+.bulb-gold {
+    background: radial-gradient(circle at 35% 30%, #ffffff, #fef08a 45%, #eab308 100%);
+    box-shadow: 0 0 10px rgba(254, 240, 138, 0.85);
+    animation-delay: 0s;
+}
+
+.bulb-red {
+    background: radial-gradient(circle at 35% 30%, #fecaca, #ef4444 50%, #991b1b 100%);
+    box-shadow: 0 0 10px rgba(248, 113, 113, 0.8);
+    animation-delay: 0.45s;
+}
+
+.bulb-pearl {
+    background: radial-gradient(circle at 35% 30%, #ffffff, #fff1f2 55%, #fbcfe8 100%);
+    box-shadow: 0 0 10px rgba(255, 255, 255, 0.85);
+    animation-delay: 0.9s;
+}
+
+.light-bulb:nth-child(4n+2) {
+    margin-top: 4px;
+}
+.light-bulb:nth-child(4n+3) {
+    margin-top: 6px;
+}
+.light-bulb:nth-child(4n) {
+    margin-top: 3px;
+}
+
+@keyframes warm-bulb-glow {
+    0% {
+        opacity: 0.48;
+        transform: scale(0.92);
+    }
+    100% {
+        opacity: 1;
+        transform: scale(1.12);
+    }
+}
+
+/* Mosaico ordenado de cajas sin reordenar números hacia atrás */
+.calendar-grid {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    grid-auto-rows: 135px;
+    grid-auto-flow: row;
+    width: 100%;
+    gap: 5px;
+    padding: 5px;
+    background-color: #38080c;
+    border: 1.5px solid rgba(234, 179, 8, 0.45);
+    border-radius: 10px;
+    box-shadow: 0 15px 35px rgba(0, 0, 0, 0.55);
+}
+
+/* Variaciones de tamaño asignadas desde script.js */
+.size-wide {
+    grid-column: span 2;
+}
+
+.size-tall {
+    grid-row: span 2;
+}
+
+.size-big {
+    grid-column: span 2;
+    grid-row: span 2;
+}
+
+/* Cierre limpio en la última fila de escritorio (6 columnas) */
+@media (min-width: 901px) {
+    .gift-slot:nth-child(31) {
+        grid-column: span 2;
+    }
+}
+
+/* =========================================================
+   CAJA CON ADORNOS, PATRÓN SUTIL, CORAZÓN Y APERTURA
+   ========================================================= */
+.gift-slot {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    cursor: pointer;
+    user-select: none;
+    overflow: hidden;
+    border-radius: 5px;
+    transition: z-index 0s, transform 0.25s ease, filter 0.25s ease;
+}
+
+.gift-slot:hover {
+    z-index: 5;
+    filter: brightness(1.05);
+}
+
+/* Variación 1: Rojo intenso con cintas doradas */
+.gift-slot.tone-crimson .box-body {
+    background: linear-gradient(135deg, var(--red-body-2), var(--red-body-1));
+}
+.gift-slot.tone-crimson .box-lid {
+    background: linear-gradient(180deg, var(--red-lid-1), var(--red-lid-2));
+    border-bottom: 2px solid rgba(127, 29, 29, 0.65);
+}
+.gift-slot.tone-crimson .box-body::after {
+    background-image:
+        linear-gradient(180deg, var(--gold-dark), var(--gold-light), var(--gold-main)),
+        radial-gradient(rgba(254, 240, 138, 0.22) 1px, transparent 1px);
+    background-size: 100% 17px, 14px 14px;
+    background-position: center, 0 0;
+}
+
+/* Variación 2: Blanco perla con cintas rojo rubí y borde dorado */
+.gift-slot.tone-emerald .box-body {
+    background:
+        repeating-linear-gradient(
+            -45deg,
+            rgba(220, 38, 38, 0.04) 0px,
+            rgba(220, 38, 38, 0.04) 2px,
+            transparent 2px,
+            transparent 12px
+        ),
+        linear-gradient(135deg, var(--white-body-1), var(--white-body-2));
+}
+.gift-slot.tone-emerald .box-lid {
+    background: linear-gradient(180deg, var(--white-lid-1), var(--white-lid-2));
+    border-bottom: 2px solid rgba(185, 28, 28, 0.28);
+}
+.gift-slot.tone-emerald .box-body::before,
+.gift-slot.tone-emerald .box-lid::before {
+    background: linear-gradient(90deg, var(--gold-main) 0%, #dc2626 15%, #ef4444 50%, #dc2626 85%, var(--gold-main) 100%);
+}
+.gift-slot.tone-emerald .box-body::after {
+    background: linear-gradient(180deg, var(--gold-main) 0%, #dc2626 15%, #ef4444 50%, #dc2626 85%, var(--gold-main) 100%);
+}
+
+/* Variación 3: Intermedio rosado suave / crema con cintas doradas */
+.gift-slot.tone-slate .box-body {
+    background:
+        radial-gradient(rgba(212, 175, 55, 0.16) 1px, transparent 1px),
+        linear-gradient(135deg, var(--rose-body-1), var(--rose-body-2));
+    background-size: 14px 14px, 100% 100%;
+}
+.gift-slot.tone-slate .box-lid {
+    background: linear-gradient(180deg, var(--rose-lid-1), var(--rose-lid-2));
+    border-bottom: 2px solid rgba(190, 18, 60, 0.28);
+}
+
+.gift-box {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+}
+
+.box-body {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: inset 0 0 22px rgba(127, 29, 29, 0.18);
+}
+
+.box-body::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 17px;
+    height: 100%;
+    background: linear-gradient(90deg, var(--gold-dark), var(--gold-light), var(--gold-main));
+    box-shadow: 0 0 8px rgba(0, 0, 0, 0.25);
+}
+
+.box-body::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 100%;
+    height: 17px;
+    background: linear-gradient(180deg, var(--gold-dark), var(--gold-light), var(--gold-main));
+    box-shadow: 0 0 8px rgba(0, 0, 0, 0.25);
+}
+
+/* =========================================================
+   CORAZÓN CURVO CON NÚMERO DEL DÍA
+   ========================================================= */
+.day-badge {
+    position: relative;
+    z-index: 3;
+    width: 24px;
+    height: 24px;
+    margin-top: 6px;
+    background-color: var(--heart-color);
+    transform: rotate(-45deg);
+    border-radius: 2px 0 0 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.85rem;
+    font-weight: 800;
+    color: var(--heart-text);
+    box-shadow: 2px 2px 8px rgba(0, 0, 0, 0.3);
+    transition: transform 0.25s ease, background-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.day-badge::before,
+.day-badge::after {
+    content: '';
+    position: absolute;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background-color: inherit;
+    z-index: -1;
+}
+
+.day-badge::before {
+    top: -12px;
+    left: 0;
+}
+
+.day-badge::after {
+    top: 0;
+    left: 12px;
+}
+
+.day-badge span {
+    display: block;
+    transform: rotate(45deg);
+    line-height: 1;
+    margin-left: 8px;
+    margin-bottom: 8px;
+}
+
+.gift-slot:not(.is-locked):hover .day-badge {
+    transform: rotate(-45deg) scale(1.14);
+    background-color: var(--gold-light);
+    color: #7f1d1d;
+    box-shadow: 0 0 14px rgba(254, 240, 138, 0.75);
+}
+
+/* Candado en días aún no desbloqueados */
+.lock-badge {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    z-index: 7;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: rgba(36, 6, 9, 0.82);
+    border: 1.5px solid var(--gold-rich);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.4);
+    pointer-events: none;
+}
+
+.lock-svg {
+    width: 12px;
+    height: 12px;
+    display: block;
+}
+
+.gift-slot.is-locked .gift-box {
+    filter: saturate(0.72) brightness(0.88);
+}
+
+.gift-slot.is-locked:hover {
+    transform: none;
+    filter: none;
+}
+
+.gift-slot.is-locked.shake-lock {
+    animation: lock-wiggle 0.35s ease;
+}
+
+@keyframes lock-wiggle {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-4px); }
+    75% { transform: translateX(4px); }
+}
+
+.box-glow {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at center, rgba(255, 255, 255, 0.85) 0%, rgba(254, 240, 138, 0.55) 45%, transparent 80%);
+    opacity: 0;
+    z-index: 2;
+    pointer-events: none;
+    transition: opacity 0.45s ease;
+}
+
+.box-lid {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 34%;
+    min-height: 36px;
+    max-height: 62px;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.25);
+    z-index: 4;
+    transform-origin: top left;
+    transition: transform 0.65s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.45s ease;
+}
+
+.box-lid::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 17px;
+    height: 100%;
+    background: linear-gradient(90deg, var(--gold-dark), var(--gold-light), var(--gold-main));
+}
+
+.box-bow {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 40px;
+    height: 18px;
+    z-index: 5;
+}
+
+.box-bow::before,
+.box-bow::after {
+    content: '';
+    position: absolute;
+    top: 1px;
+    width: 18px;
+    height: 13px;
+    border: 2.5px solid var(--gold-light);
+    background: linear-gradient(135deg, var(--gold-main), var(--gold-dark));
+    border-radius: 50% 50% 0 50%;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.3);
+}
+
+.box-bow::before {
+    left: 0;
+    transform: rotate(-16deg);
+}
+
+.box-bow::after {
+    right: 0;
+    border-radius: 50% 50% 50% 0;
+    transform: rotate(16deg);
+}
+
+.bow-knot {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 10px;
+    height: 10px;
+    background: var(--gold-light);
+    border: 1px solid var(--gold-dark);
+    border-radius: 50%;
+    z-index: 6;
+}
+
+.gift-slot.is-open .box-lid {
+    transform: translateY(-105%) rotate(-12deg);
+    opacity: 0;
+}
+
+.gift-slot.is-open .box-glow {
+    opacity: 1;
+}
+
+.gift-slot.special-day .day-badge {
+    background-color: var(--gold-light);
+    color: #7f1d1d;
+    box-shadow: 0 0 16px rgba(254, 240, 138, 0.9);
+}
+
+/* =========================================================
+   ESCENA NAVIDEÑA ILUSTRADA (ÁRBOL Y CHIMENEA) EN ESPACIO VACÍO
+   ========================================================= */
+.xmas-scene-slot {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    border-radius: 5px;
+    background-color: #2b2d30;
+    border: 1px solid rgba(234, 179, 8, 0.45);
+    overflow: hidden;
+    user-select: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.xmas-scene-svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+}
+
+.flame-outer {
+    transform-origin: 268px 342px;
+    animation: flame-flicker 0.9s ease-in-out infinite alternate;
+}
+
+.flame-inner {
+    transform-origin: 268px 342px;
+    animation: flame-inner-flicker 0.65s ease-in-out infinite alternate;
+}
+
+.candle-glow {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: candle-pulse 1.5s ease-in-out infinite alternate;
+}
+
+@keyframes flame-flicker {
+    0% { transform: scaleY(0.94) scaleX(1.03) rotate(-1.5deg); }
+    100% { transform: scaleY(1.06) scaleX(0.97) rotate(1.5deg); }
+}
+
+@keyframes flame-inner-flicker {
+    0% { transform: scale(0.92); opacity: 0.88; }
+    100% { transform: scale(1.08); opacity: 1; }
+}
+
+@keyframes candle-pulse {
+    0% { transform: scale(0.9); opacity: 0.75; }
+    100% { transform: scale(1.12); opacity: 1; }
+}
+
+@media (min-width: 901px) {
+    .xmas-scene-slot {
+        grid-column: span 2;
+        grid-row: span 1;
+    }
+}
+
+/* =========================================================
+   VENTANA MODAL CON MARCO Y REMATE FESTIVO DORADO
+   ========================================================= */
+.modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(36, 6, 9, 0.85);
+    backdrop-filter: blur(6px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1.5rem;
+    z-index: 100;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s ease;
+}
+
+.modal-overlay.active {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+.modal-card {
+    position: relative;
+    width: 100%;
+    max-width: 520px;
+    min-height: 280px;
+    max-height: 88vh;
+    overflow-y: auto;
+    background: linear-gradient(160deg, #fff1f2 0%, #ffffff 100%);
+    border: 2px solid var(--gold-rich);
+    outline: 4px double rgba(185, 28, 28, 0.22);
+    outline-offset: -8px;
+    border-radius: 12px;
+    padding: 2rem;
+    color: var(--text-dark);
+    box-shadow: 0 25px 50px rgba(0, 0, 0, 0.75), 0 0 25px rgba(234, 179, 8, 0.35);
+    transform: scale(0.9) translateY(16px);
+    transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+    display: flex;
+    flex-direction: column;
+}
+
+.modal-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 24px;
+    right: 24px;
+    height: 5px;
+    background: linear-gradient(90deg, transparent, var(--gold-main), var(--gold-light), var(--gold-main), transparent);
+    border-radius: 0 0 6px 6px;
+}
+
+.modal-corner {
+    position: absolute;
+    width: 14px;
+    height: 14px;
+    border-color: var(--gold-rich);
+    border-style: solid;
+    pointer-events: none;
+}
+
+.corner-tl {
+    top: 8px;
+    left: 8px;
+    border-width: 2px 0 0 2px;
+    border-top-left-radius: 4px;
+}
+
+.corner-tr {
+    top: 8px;
+    right: 8px;
+    border-width: 2px 2px 0 0;
+    border-top-right-radius: 4px;
+}
+
+.corner-bl {
+    bottom: 8px;
+    left: 8px;
+    border-width: 0 0 2px 2px;
+    border-bottom-left-radius: 4px;
+}
+
+.corner-br {
+    bottom: 8px;
+    right: 8px;
+    border-width: 0 2px 2px 0;
+    border-bottom-right-radius: 4px;
+}
+
+.modal-overlay.active .modal-card {
+    transform: scale(1) translateY(0);
+}
+
+.modal-close {
+    position: absolute;
+    top: 0.9rem;
+    right: 1.15rem;
+    background: transparent;
+    border: none;
+    color: #991b1b;
+    font-size: 1.8rem;
+    line-height: 1;
+    cursor: pointer;
+    z-index: 5;
+    transition: color 0.2s ease, transform 0.2s ease;
+}
+
+.modal-close:hover {
+    color: #dc2626;
+    transform: rotate(90deg);
+}
+
+.modal-header {
+    text-align: center;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid rgba(153, 27, 27, 0.15);
+    margin-bottom: 1.35rem;
+}
+
+.modal-day-badge {
+    display: inline-block;
+    padding: 0.38rem 1.2rem;
+    border: 1.5px solid var(--gold-rich);
+    border-radius: 20px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.2em;
+    color: #ffffff;
+    background: linear-gradient(135deg, #b91c1c, #7f1d1d);
+    box-shadow: 0 3px 10px rgba(127, 29, 29, 0.25);
+}
+
+.modal-body {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--text-dark);
+}
+
+/* =========================================================
+   CARTA TIPO PERGAMINO (DÍA 2)
+   ========================================================= */
+.scroll-letter-wrapper {
+    width: 100%;
+    position: relative;
+    padding: 0.5rem 0;
+}
+
+.scroll-rod {
+    height: 12px;
+    width: 104%;
+    margin-left: -2%;
+    border-radius: 999px;
+    background: linear-gradient(180deg, #b47b38 0%, #85521c 55%, #5c350e 100%);
+    border: 1px solid rgba(254, 240, 138, 0.55);
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.35);
+    position: relative;
+    z-index: 2;
+}
+
+.scroll-rod::before,
+.scroll-rod::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 10px;
+    height: 16px;
+    border-radius: 3px;
+    background: linear-gradient(180deg, var(--gold-light), var(--gold-main), var(--gold-dark));
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.3);
+}
+
+.scroll-rod::before {
+    left: -5px;
+}
+
+.scroll-rod::after {
+    right: -5px;
+}
+
+.scroll-parchment {
+    position: relative;
+    background:
+        radial-gradient(circle at top left, rgba(180, 120, 56, 0.24), transparent 45%),
+        radial-gradient(circle at bottom right, rgba(160, 98, 42, 0.28), transparent 48%),
+        repeating-linear-gradient(
+            180deg,
+            rgba(139, 94, 43, 0.04) 0px,
+            rgba(139, 94, 43, 0.04) 26px,
+            transparent 26px,
+            transparent 28px
+        ),
+        linear-gradient(180deg, var(--parchment-top) 0%, var(--parchment-mid) 52%, var(--parchment-bottom) 100%);
+    border-left: 2px solid rgba(140, 92, 42, 0.38);
+    border-right: 2px solid rgba(140, 92, 42, 0.38);
+    padding: 1.45rem 1.35rem;
+    color: var(--parchment-ink);
+    box-shadow: inset 0 10px 18px rgba(120, 72, 28, 0.16), inset 0 -10px 18px rgba(120, 72, 28, 0.2);
+}
+
+.scroll-tag {
+    display: block;
+    text-align: center;
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.22em;
+    color: var(--parchment-accent);
+    text-transform: uppercase;
+    margin-bottom: 0.45rem;
+}
+
+.scroll-title {
+    text-align: center;
+    font-family: Georgia, 'Times New Roman', serif;
+    font-style: italic;
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: #5c2412;
+    margin-bottom: 0.9rem;
+    padding-bottom: 0.55rem;
+    border-bottom: 1px dashed rgba(140, 59, 25, 0.35);
+}
+
+.scroll-body {
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: 0.96rem;
+    line-height: 1.65;
+    color: var(--parchment-ink);
+    white-space: pre-line;
+    text-align: left;
+}
+
+.scroll-signature {
+    margin-top: 1.1rem;
+    text-align: right;
+    font-family: Georgia, 'Times New Roman', serif;
+    font-style: italic;
+    font-weight: 700;
+    font-size: 0.95rem;
+    color: #6b2714;
+}
+
+/* Tarjeta musical y mensaje de candado dentro del modal */
+.song-gift-card,
+.locked-gift-card {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 0.85rem;
+    padding: 0.5rem 0.25rem;
+}
+
+.song-gift-tag,
+.locked-gift-tag {
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.22em;
+    color: #92400e;
+    text-transform: uppercase;
+}
+
+.song-gift-title,
+.locked-gift-title {
+    font-size: 1.15rem;
+    font-weight: 700;
+    line-height: 1.35;
+    color: #7f1d1d;
+}
+
+.song-gift-artist,
+.locked-gift-text {
+    font-size: 0.92rem;
+    color: #450a0a;
+    opacity: 0.88;
+    line-height: 1.45;
+}
+
+.song-gift-btn {
+    margin-top: 0.35rem;
+    display: inline-block;
+    padding: 0.7rem 1.45rem;
+    border-radius: 25px;
+    text-decoration: none;
+    font-size: 0.82rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    color: #ffffff;
+    background: linear-gradient(135deg, #b91c1c, #7f1d1d);
+    border: 1.5px solid var(--gold-rich);
+    box-shadow: 0 6px 16px rgba(127, 29, 29, 0.28);
+    transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
+}
+
+.song-gift-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 22px rgba(127, 29, 29, 0.38);
+    filter: brightness(1.06);
+}
+
+/* =========================================================
+   TABLETAS (4 COLUMNAS): ESCENA COMPLETA LA FILA FINAL
+   ========================================================= */
+@media (max-width: 900px) and (min-width: 561px) {
+    .calendar-grid {
+        grid-template-columns: repeat(4, 1fr);
+        grid-auto-rows: 120px;
+    }
+
+    .xmas-scene-slot {
+        grid-column: span 4;
+        grid-row: span 1;
+    }
+}
+
+/* =========================================================
+   MÓVILES (3 COLUMNAS): ESCENA EN EL HUECO DE 30 Y 31
+   ========================================================= */
+@media (max-width: 560px) {
+    .calendar-wrapper {
+        padding: 0.75rem 0.75rem 1.25rem;
+    }
+
+    .calendar-grid {
+        grid-template-columns: repeat(3, 1fr);
+        grid-auto-rows: 105px;
+    }
+
+    .xmas-scene-slot {
+        grid-column: 3 / 4;
+        grid-row: 13 / 15;
+    }
+
+    .modal-card {
+        padding: 1.5rem 1.25rem;
+    }
+}

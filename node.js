@@ -1,0 +1,540 @@
+document.addEventListener('DOMContentLoaded', () => {
+    const calendarGrid = document.getElementById('calendar-grid');
+    const modal = document.getElementById('gift-modal');
+    const closeModalBtn = document.getElementById('close-modal');
+    const modalDayLabel = document.getElementById('modal-day-label');
+    const modalContent = document.getElementById('modal-content');
+    const soundToggleBtn = document.getElementById('sound-toggle');
+
+    const totalDays = 31;
+    const specialDays = [24, 25, 31];
+
+    // Determina si el día de diciembre ya llegó según la fecha actual
+    function isDayUnlocked(day) {
+        const now = new Date();
+        const currentMonth = now.getMonth(); // 11 = diciembre
+        const currentDate = now.getDate();
+
+        if (currentMonth > 11) return true;
+        if (currentMonth < 11) return false;
+        return currentDate >= day;
+    }
+
+    // Contenido personalizado por día
+    const giftItems = {
+        1: {
+            type: 'song',
+            tag: 'QUIERO EMPEZAR DEDICANDOTE ESTA CANCION MI AMOR',
+            title: 'SE LLAMA: ME ESTOY ENAMORANDO',
+            artist: 'Escuchala con atencion mi amorshito porque esa cancion siempre me hace pensar en ti. Es un buen inicio para los regalitos que te ire dando mi nina hermosa',
+            url: 'http://www.youtube.com/watch?v=IiPmyovKs9I'
+        },
+        2: {
+            type: 'letter',
+            title: 'Para mi nina hermosa',
+            body: 'Mi amor, en este segundo día de diciembre quería escribirte algo especial, mi vida, porque de verdad me tienes completamente encantado con cada detalle tuyo; se que aveces me quedo bien distraído en mis propias ideas o pensando en mil cosas a la vez, pero basta que aparezcas tú, mi niña hermosha, para que se me olvide lo que estaba haciendo, se me borre cualquier distracción o problema y me derrita de cariño por mi esposhita, que es la única capaz de traerme de vuelta a la tierra con una sola sonrisa y hacer que tu esposhito se sienta el chico más afortunado y feliz de tenerte a su lado cada día. Gracias por nunca dejarme mi amorshito te amo muchiiisimo mi amor.',
+            signature: 'Con todo mi amor, de tu esposhito para ti.'
+        }
+    };
+
+    // Motor de sonido suave offline mediante Web Audio API
+    const softSound = createSoftSoundEngine();
+
+    if (soundToggleBtn) {
+        soundToggleBtn.addEventListener('click', () => {
+            const enabled = softSound.toggle();
+            soundToggleBtn.textContent = enabled ? 'SONIDO: ON' : 'SONIDO: OFF';
+            soundToggleBtn.setAttribute('aria-pressed', String(enabled));
+            soundToggleBtn.classList.toggle('is-muted', !enabled);
+            if (enabled) {
+                softSound.playToggle(true);
+            }
+        });
+    }
+
+    // Patrón ordenado sin reordenar números hacia atrás
+    const sizePattern = {
+        1: 'size-wide',
+        2: 'size-normal',
+        3: 'size-normal',
+        4: 'size-normal',
+        5: 'size-normal',
+
+        6: 'size-wide',
+        7: 'size-normal',
+        8: 'size-normal',
+        9: 'size-wide',
+
+        10: 'size-normal',
+        11: 'size-normal',
+        12: 'size-normal',
+        13: 'size-normal',
+        14: 'size-wide',
+
+        15: 'size-normal',
+        16: 'size-normal',
+        17: 'size-normal',
+        18: 'size-normal',
+        19: 'size-normal',
+        20: 'size-normal',
+
+        21: 'size-wide',
+        22: 'size-normal',
+        23: 'size-normal',
+        24: 'size-wide',
+
+        25: 'size-normal',
+        26: 'size-normal',
+        27: 'size-normal',
+        28: 'size-normal',
+        29: 'size-wide',
+
+        30: 'size-wide',
+        31: 'size-wide'
+    };
+
+    const tones = ['tone-crimson', 'tone-emerald', 'tone-slate'];
+
+    const lockIconSvg = `
+        <svg class="lock-svg" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M7 10V7a5 5 0 0 1 10 0v3" fill="none" stroke="#fef08a" stroke-width="2.4" stroke-linecap="round" />
+            <rect x="5" y="10" width="14" height="11" rx="2.5" fill="#eab308" stroke="#fef08a" stroke-width="1.5" />
+            <circle cx="12" cy="15.5" r="1.6" fill="#450a0a" />
+        </svg>
+    `;
+
+    // 1. Generar las 31 cajas de regalo intactas con corazón numerado y candado según fecha
+    for (let day = 1; day <= totalDays; day++) {
+        const slot = document.createElement('div');
+        const sizeClass = sizePattern[day] || 'size-normal';
+        const toneClass = tones[(day - 1) % tones.length];
+        const unlocked = isDayUnlocked(day);
+
+        slot.className = `gift-slot ${sizeClass} ${toneClass}`;
+        if (!unlocked) {
+            slot.classList.add('is-locked');
+        }
+        if (specialDays.includes(day)) {
+            slot.classList.add('special-day');
+        }
+        slot.dataset.day = day;
+
+        const formattedDay = String(day).padStart(2, '0');
+        const lockBadgeHtml = unlocked
+            ? ''
+            : `<span class="lock-badge" aria-hidden="true">${lockIconSvg}</span>`;
+
+        slot.innerHTML = `
+            ${lockBadgeHtml}
+            <div class="gift-box">
+                <div class="box-glow"></div>
+                <div class="box-lid">
+                    <div class="box-bow">
+                        <span class="bow-knot"></span>
+                    </div>
+                </div>
+                <div class="box-body">
+                    <div class="day-badge"><span>${formattedDay}</span></div>
+                </div>
+            </div>
+        `;
+
+        slot.addEventListener('click', () => {
+            if (!isDayUnlocked(day)) {
+                handleLockedGift(slot, formattedDay);
+                return;
+            }
+            openGift(slot, day, formattedDay);
+        });
+
+        calendarGrid.appendChild(slot);
+    }
+
+    // 2. Insertar la escena navideña (árbol, chimenea, velas, campanas, calcetines y fuego)
+    const sceneSlot = document.createElement('div');
+    sceneSlot.className = 'xmas-scene-slot';
+    sceneSlot.setAttribute('aria-hidden', 'true');
+
+    sceneSlot.innerHTML = `
+        <svg class="xmas-scene-svg" viewBox="0 0 400 420" preserveAspectRatio="xMidYMid slice">
+            <!-- Pared y piso -->
+            <rect x="0" y="0" width="400" height="310" fill="#2f3236" />
+            <rect x="175" y="0" width="225" height="235" fill="#232629" />
+            <rect x="0" y="310" width="400" height="110" fill="#c7b8a1" />
+            <rect x="255" y="235" width="145" height="75" fill="#7c5335" />
+
+            <!-- Alfombra roja con borde dorado en primer plano -->
+            <ellipse cx="205" cy="398" rx="145" ry="42" fill="#dc2626" />
+            <ellipse cx="205" cy="402" rx="122" ry="30" fill="#facc15" />
+
+            <!-- Chimenea de ladrillos -->
+            <rect x="180" y="0" width="175" height="310" fill="#c85a32" />
+            <g fill="#a44220" opacity="0.65">
+                <rect x="180" y="18" width="42" height="14" rx="2" />
+                <rect x="228" y="18" width="54" height="14" rx="2" />
+                <rect x="288" y="18" width="67" height="14" rx="2" />
+                <rect x="196" y="38" width="52" height="14" rx="2" />
+                <rect x="254" y="38" width="56" height="14" rx="2" />
+                <rect x="316" y="38" width="39" height="14" rx="2" />
+                <rect x="180" y="58" width="46" height="14" rx="2" />
+                <rect x="232" y="58" width="52" height="14" rx="2" />
+                <rect x="290" y="58" width="65" height="14" rx="2" />
+                <rect x="180" y="165" width="40" height="14" rx="2" />
+                <rect x="315" y="165" width="40" height="14" rx="2" />
+                <rect x="180" y="185" width="48" height="14" rx="2" />
+                <rect x="307" y="185" width="48" height="14" rx="2" />
+                <rect x="180" y="205" width="42" height="14" rx="2" />
+                <rect x="313" y="205" width="42" height="14" rx="2" />
+                <rect x="180" y="225" width="46" height="14" rx="2" />
+                <rect x="309" y="225" width="46" height="14" rx="2" />
+                <rect x="180" y="245" width="44" height="14" rx="2" />
+                <rect x="311" y="245" width="44" height="14" rx="2" />
+                <rect x="180" y="265" width="48" height="14" rx="2" />
+                <rect x="307" y="265" width="48" height="14" rx="2" />
+            </g>
+
+            <!-- Repisa de madera de la chimenea -->
+            <rect x="155" y="128" width="225" height="18" rx="3" fill="#9a5b32" />
+            <rect x="165" y="146" width="205" height="10" fill="#7c4522" />
+
+            <!-- Velas sobre la repisa -->
+            <rect x="202" y="88" width="18" height="40" rx="3" fill="#f8fafc" />
+            <rect x="224" y="76" width="18" height="52" rx="3" fill="#dc2626" />
+            <rect x="316" y="78" width="18" height="50" rx="3" fill="#dc2626" />
+            <rect x="316" y="86" width="18" height="7" fill="#ffffff" />
+            <rect x="316" y="102" width="18" height="7" fill="#ffffff" />
+            <rect x="316" y="116" width="18" height="7" fill="#ffffff" />
+
+            <!-- Llamas de las velas -->
+            <g class="candle-glow">
+                <circle cx="211" cy="76" r="9" fill="#fde047" opacity="0.45" />
+                <path d="M211 67 C215 73, 215 79, 211 81 C207 79, 207 73, 211 67 Z" fill="#f97316" />
+                <circle cx="233" cy="64" r="9" fill="#fde047" opacity="0.45" />
+                <path d="M233 55 C237 61, 237 67, 233 69 C229 67, 229 61, 233 55 Z" fill="#f97316" />
+                <circle cx="325" cy="66" r="9" fill="#fde047" opacity="0.45" />
+                <path d="M325 57 C329 63, 329 69, 325 71 C321 69, 321 63, 325 57 Z" fill="#f97316" />
+            </g>
+
+            <!-- Guirnalda verde y acebo en la repisa -->
+            <path d="M162 128 Q215 152 268 128 Q322 152 375 128 L372 116 Q320 136 268 116 Q216 136 165 116 Z" fill="#4d9b38" />
+            <circle cx="192" cy="126" r="5" fill="#dc2626" />
+            <circle cx="198" cy="130" r="5" fill="#dc2626" />
+            <circle cx="342" cy="126" r="5" fill="#dc2626" />
+            <circle cx="348" cy="130" r="5" fill="#dc2626" />
+
+            <!-- Campanas doradas y lazo rojo -->
+            <path d="M242 128 C236 146, 228 156, 222 162 L256 166 C252 156, 250 144, 252 128 Z" fill="#f59e0b" />
+            <circle cx="238" cy="167" r="5" fill="#dc2626" />
+            <path d="M294 128 C300 146, 308 156, 314 162 L280 166 C284 156, 286 144, 284 128 Z" fill="#f59e0b" />
+            <circle cx="298" cy="167" r="5" fill="#dc2626" />
+            <polygon points="268,125 253,115 253,135" fill="#dc2626" />
+            <polygon points="268,125 283,115 283,135" fill="#dc2626" />
+            <circle cx="268" cy="125" r="5" fill="#b91c1c" />
+
+            <!-- Calcetines navideños colgando -->
+            <path d="M298 156 L316 156 L316 184 C316 192, 326 194, 328 202 C330 210, 320 215, 311 211 C302 207, 298 197, 298 186 Z" fill="#dc2626" />
+            <rect x="296" y="150" width="22" height="8" rx="3" fill="#ffffff" />
+
+            <path d="M332 158 L350 158 L350 186 C350 194, 360 196, 362 204 C364 212, 354 217, 345 213 C336 209, 332 199, 332 188 Z" fill="#f8fafc" />
+            <rect x="330" y="152" width="22" height="8" rx="3" fill="#dc2626" />
+
+            <!-- Boca de la chimenea y fuego animado -->
+            <path d="M216 310 L216 242 A52 52 0 0 1 320 242 L320 310 Z" fill="#e6b88a" />
+            <path d="M226 310 L226 246 A42 42 0 0 1 310 246 L310 310 Z" fill="#27292c" />
+            <rect x="242" y="294" width="52" height="10" rx="4" fill="#5c3317" />
+
+            <path class="flame-outer" d="M268 232 C284 252, 292 272, 282 296 L254 296 C244 274, 254 252, 268 232 Z" fill="#f97316" />
+            <path class="flame-inner" d="M268 252 C277 266, 280 280, 275 296 L261 296 C256 280, 260 266, 268 252 Z" fill="#facc15" />
+
+            <!-- Árbol de Navidad a la izquierda -->
+            <rect x="82" y="325" width="44" height="32" fill="#7c4d2b" />
+            <polygon points="104,48 36,148 172,148" fill="#68a832" />
+            <polygon points="104,104 24,218 184,218" fill="#5d992b" />
+            <polygon points="104,166 12,292 196,292" fill="#528924" />
+            <polygon points="104,224 4,335 204,335" fill="#497b1f" />
+
+            <!-- Estrella dorada en la punta del árbol -->
+            <polygon points="104,24 111,42 130,43 115,55 120,73 104,63 88,73 93,55 78,43 97,42" fill="#facc15" />
+
+            <!-- Bastones de caramelo en el árbol -->
+            <path d="M74 132 L64 176" stroke="#f8fafc" stroke-width="8" stroke-linecap="round" fill="none" />
+            <path d="M74 132 C76 121, 90 121, 90 132" stroke="#dc2626" stroke-width="8" stroke-linecap="round" fill="none" />
+
+            <path d="M66 232 L54 282" stroke="#f8fafc" stroke-width="8" stroke-linecap="round" fill="none" />
+            <path d="M66 232 C68 221, 82 221, 82 232" stroke="#dc2626" stroke-width="8" stroke-linecap="round" fill="none" />
+
+            <!-- Esferas doradas y rojas en el árbol -->
+            <circle cx="122" cy="148" r="11" fill="#f59e0b" />
+            <circle cx="52" cy="196" r="11" fill="#f59e0b" />
+            <circle cx="124" cy="222" r="11" fill="#f59e0b" />
+            <circle cx="116" cy="296" r="11" fill="#f59e0b" />
+
+            <circle cx="62" cy="118" r="6" fill="#dc2626" />
+            <circle cx="136" cy="118" r="6" fill="#dc2626" />
+            <circle cx="144" cy="182" r="6" fill="#dc2626" />
+            <circle cx="88" cy="198" r="6" fill="#dc2626" />
+            <circle cx="38" cy="248" r="6" fill="#dc2626" />
+            <circle cx="156" cy="264" r="6" fill="#dc2626" />
+            <circle cx="78" cy="306" r="6" fill="#dc2626" />
+            <circle cx="152" cy="306" r="6" fill="#dc2626" />
+        </svg>
+    `;
+
+    calendarGrid.appendChild(sceneSlot);
+
+    // 3. Renderizar contenido del modal según el día
+    function renderDayContent(day) {
+        modalContent.innerHTML = '';
+        const item = giftItems[day];
+        if (!item) return;
+
+        if (item.type === 'song') {
+            const card = document.createElement('div');
+            card.className = 'song-gift-card';
+
+            const tagEl = document.createElement('span');
+            tagEl.className = 'song-gift-tag';
+            tagEl.textContent = item.tag;
+
+            const titleEl = document.createElement('h2');
+            titleEl.className = 'song-gift-title';
+            titleEl.textContent = item.title;
+
+            const artistEl = document.createElement('p');
+            artistEl.className = 'song-gift-artist';
+            artistEl.textContent = item.artist;
+
+            const linkEl = document.createElement('a');
+            linkEl.className = 'song-gift-btn';
+            linkEl.href = item.url;
+            linkEl.target = '_blank';
+            linkEl.rel = 'noopener noreferrer';
+            linkEl.textContent = 'ESCUCHAR EN YOUTUBE';
+
+            card.append(tagEl, titleEl, artistEl, linkEl);
+            modalContent.appendChild(card);
+        } else if (item.type === 'letter') {
+            const wrapper = document.createElement('div');
+            wrapper.className = 'scroll-letter-wrapper';
+
+            const topRod = document.createElement('div');
+            topRod.className = 'scroll-rod';
+
+            const parchment = document.createElement('div');
+            parchment.className = 'scroll-parchment';
+
+            const tagEl = document.createElement('span');
+            tagEl.className = 'scroll-tag';
+            tagEl.textContent = item.tag;
+
+            const titleEl = document.createElement('h2');
+            titleEl.className = 'scroll-title';
+            titleEl.textContent = item.title;
+
+            const bodyEl = document.createElement('p');
+            bodyEl.className = 'scroll-body';
+            bodyEl.textContent = item.body;
+
+            const sigEl = document.createElement('p');
+            sigEl.className = 'scroll-signature';
+            sigEl.textContent = item.signature;
+
+            parchment.append(tagEl, titleEl, bodyEl, sigEl);
+
+            const bottomRod = document.createElement('div');
+            bottomRod.className = 'scroll-rod';
+
+            wrapper.append(topRod, parchment, bottomRod);
+            modalContent.appendChild(wrapper);
+        }
+    }
+
+    // 4. Reacción al tocar un regalo bloqueado con candado
+    function handleLockedGift(slotElement, formattedDay) {
+        softSound.playClose();
+        slotElement.classList.remove('shake-lock');
+        void slotElement.offsetWidth;
+        slotElement.classList.add('shake-lock');
+
+        modalDayLabel.textContent = `DÍA ${formattedDay}`;
+        modalContent.innerHTML = `
+            <div class="locked-gift-card">
+                <span class="locked-gift-tag">REGALO BLOQUEADO</span>
+                <h2 class="locked-gift-title">AÚN NO ES EL DIA MI AMOR</h2>
+                <p class="locked-gift-text">Este candado se abrirá automáticamente cuando llegue el ${Number(formattedDay)} de diciembre mi vida.</p>
+            </div>
+        `;
+        modal.classList.add('active');
+        modal.setAttribute('aria-hidden', 'false');
+    }
+
+    // 5. Función de apertura de caja y despliegue de la ventana modal
+    function openGift(slotElement, day, formattedDay) {
+        const wasAlreadyOpen = slotElement.classList.contains('is-open');
+        slotElement.classList.add('is-open');
+
+        if (!wasAlreadyOpen) {
+            softSound.playOpen();
+        } else {
+            softSound.playReopen();
+        }
+
+        modalDayLabel.textContent = `DÍA ${formattedDay}`;
+        renderDayContent(day);
+
+        const delay = wasAlreadyOpen ? 90 : 420;
+        setTimeout(() => {
+            modal.classList.add('active');
+            modal.setAttribute('aria-hidden', 'false');
+        }, delay);
+    }
+
+    // 6. Cerrar la ventana modal con sonido suave de cierre
+    function closeGiftModal() {
+        if (modal.classList.contains('active')) {
+            softSound.playClose();
+        }
+        modal.classList.remove('active');
+        modal.setAttribute('aria-hidden', 'true');
+    }
+
+    closeModalBtn.addEventListener('click', closeGiftModal);
+
+    modal.addEventListener('click', (event) => {
+        if (event.target === modal) {
+            closeGiftModal();
+        }
+    });
+
+    document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape' && modal.classList.contains('active')) {
+            closeGiftModal();
+        }
+    });
+
+    // 7. Nieve cayendo delante de los regalos sin bloquear clics
+    initSnowfall();
+});
+
+function createSoftSoundEngine() {
+    let ctx = null;
+    let enabled = true;
+
+    function getContext() {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return null;
+        if (!ctx) {
+            ctx = new AudioCtx();
+        }
+        if (ctx.state === 'suspended') {
+            ctx.resume().catch(() => {});
+        }
+        return ctx;
+    }
+
+    function tone(freq, startOffset, duration, peakGain, type = 'sine') {
+        if (!enabled) return;
+        const audioCtx = getContext();
+        if (!audioCtx) return;
+
+        const now = audioCtx.currentTime + startOffset;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.linearRampToValueAtTime(peakGain, now + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        osc.start(now);
+        osc.stop(now + duration + 0.02);
+    }
+
+    return {
+        toggle() {
+            enabled = !enabled;
+            return enabled;
+        },
+        playOpen() {
+            tone(523.25, 0.0, 0.24, 0.045, 'sine');
+            tone(659.25, 0.06, 0.28, 0.04, 'sine');
+            tone(783.99, 0.12, 0.36, 0.035, 'triangle');
+        },
+        playReopen() {
+            tone(587.33, 0.0, 0.18, 0.03, 'sine');
+            tone(783.99, 0.05, 0.22, 0.025, 'sine');
+        },
+        playClose() {
+            tone(523.25, 0.0, 0.16, 0.032, 'sine');
+            tone(392.0, 0.06, 0.22, 0.028, 'sine');
+        },
+        playToggle(isNowOn) {
+            if (isNowOn) {
+                tone(659.25, 0.0, 0.14, 0.03, 'sine');
+            }
+        }
+    };
+}
+
+function initSnowfall() {
+    const canvas = document.getElementById('bg-canvas');
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+
+    let width = (canvas.width = window.innerWidth);
+    let height = (canvas.height = window.innerHeight);
+
+    window.addEventListener('resize', () => {
+        width = canvas.width = window.innerWidth;
+        height = canvas.height = window.innerHeight;
+    });
+
+    const flakes = [];
+    const flakeCount = 85;
+
+    for (let i = 0; i < flakeCount; i++) {
+        flakes.push({
+            x: Math.random() * width,
+            y: Math.random() * height,
+            radius: Math.random() * 2.8 + 1.2,
+            speedY: Math.random() * 0.9 + 0.35,
+            swaySpeed: Math.random() * 0.015 + 0.005,
+            swayOffset: Math.random() * Math.PI * 2,
+            swayAmplitude: Math.random() * 0.6 + 0.25,
+            alpha: Math.random() * 0.55 + 0.3
+        });
+    }
+
+    let tick = 0;
+
+    function drawSnow() {
+        ctx.clearRect(0, 0, width, height);
+        tick += 1;
+
+        for (const flake of flakes) {
+            flake.y += flake.speedY;
+            flake.x += Math.sin(tick * flake.swaySpeed + flake.swayOffset) * flake.swayAmplitude;
+
+            if (flake.y > height + 6) {
+                flake.y = -6;
+                flake.x = Math.random() * width;
+            }
+            if (flake.x > width + 6) flake.x = -6;
+            if (flake.x < -6) flake.x = width + 6;
+
+            ctx.beginPath();
+            ctx.arc(flake.x, flake.y, flake.radius, 0, Math.PI * 2);
+            ctx.fillStyle = `rgba(255, 255, 255, ${flake.alpha})`;
+            ctx.fill();
+        }
+
+        requestAnimationFrame(drawSnow);
+    }
+
+    drawSnow();
+}
