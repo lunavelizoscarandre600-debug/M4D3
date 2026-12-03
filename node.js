@@ -34,6 +34,13 @@ document.addEventListener('DOMContentLoaded', () => {
             title: 'Para mi nina hermosa',
             body: 'Mi amor, en este segundo día de diciembre quería escribirte algo especial, mi vida, porque de verdad me tienes completamente encantado con cada detalle tuyo; se que aveces me quedo bien distraído en mis propias ideas o pensando en mil cosas a la vez, pero basta que aparezcas tú, mi niña hermosha, para que se me olvide lo que estaba haciendo, se me borre cualquier distracción o problema y me derrita de cariño por mi esposhita, que es la única capaz de traerme de vuelta a la tierra con una sola sonrisa y hacer que tu esposhito se sienta el chico más afortunado y feliz de tenerte a su lado cada día. Gracias por nunca dejarme mi amorshito te amo muchiiisimo mi amor.',
             signature: 'Con todo mi amor, de tu esposhito para ti.'
+        },
+        3: {
+            type: 'memory',
+            heading: 'RECUERDAS ESO?',
+            image: 'Made.jpg',
+            alt: 'Recuerdo de Madelein y su esposhito abrazados',
+            caption: 'Jsjsjs nos vio la milena ese dia, y la maite nos saco foto jsjsjs, hay amor..... pasamos por muchas cosas y epocas jsjsjs, te dejo la foto de regalo para este tercer dia jsjsjs. Muak TI AMO'
         }
     };
 
@@ -346,6 +353,45 @@ document.addEventListener('DOMContentLoaded', () => {
 
             wrapper.append(topRod, parchment, bottomRod);
             modalContent.appendChild(wrapper);
+        } else if (item.type === 'memory') {
+            const card = document.createElement('div');
+            card.className = 'memory-gift-card';
+
+            const headingEl = document.createElement('h2');
+            headingEl.className = 'memory-heading';
+            headingEl.textContent = item.heading;
+
+            const topHearts = document.createElement('div');
+            topHearts.className = 'memory-hearts-row';
+            topHearts.setAttribute('aria-hidden', 'true');
+            topHearts.innerHTML = `
+                <span class="css-heart"></span>
+                <span class="css-heart heart-gold"></span>
+                <span class="css-heart heart-rose"></span>
+                <span class="css-heart heart-gold"></span>
+                <span class="css-heart"></span>
+            `;
+
+            const frameEl = document.createElement('div');
+            frameEl.className = 'memory-photo-frame';
+            frameEl.innerHTML = `
+                <span class="css-heart memory-corner-heart top-left" aria-hidden="true"></span>
+                <span class="css-heart heart-gold memory-corner-heart top-right" aria-hidden="true"></span>
+                <span class="css-heart heart-rose memory-corner-heart bottom-left" aria-hidden="true"></span>
+                <span class="css-heart memory-corner-heart bottom-right" aria-hidden="true"></span>
+            `;
+
+            const imgEl = document.createElement('img');
+            imgEl.src = item.image;
+            imgEl.alt = item.alt;
+            frameEl.appendChild(imgEl);
+
+            const captionEl = document.createElement('p');
+            captionEl.className = 'memory-caption';
+            captionEl.textContent = item.caption;
+
+            card.append(headingEl, topHearts, frameEl, captionEl);
+            modalContent.appendChild(card);
         }
     }
 

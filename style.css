@@ -246,7 +246,7 @@ html, body {
     box-shadow: 0 15px 35px rgba(0, 0, 0, 0.55);
 }
 
-/* Variaciones de tamaño asignadas desde script.js */
+/* Variaciones de tamaño asignadas desde node.js */
 .size-wide {
     grid-column: span 2;
 }
@@ -883,6 +883,146 @@ html, body {
     font-weight: 700;
     font-size: 0.95rem;
     color: #6b2714;
+}
+
+/* =========================================================
+   RECUERDO CON FOTO Y CORAZONES (DÍA 3)
+   ========================================================= */
+.memory-gift-card {
+    position: relative;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 0.85rem;
+    padding: 0.65rem 0.5rem 0.35rem;
+}
+
+.memory-heading {
+    font-size: 1.3rem;
+    font-weight: 800;
+    letter-spacing: 0.18em;
+    color: #7f1d1d;
+    text-transform: uppercase;
+}
+
+.memory-hearts-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 1.1rem;
+    margin: 0.15rem 0;
+}
+
+.css-heart {
+    position: relative;
+    display: inline-block;
+    width: 12px;
+    height: 12px;
+    background-color: #dc2626;
+    transform: rotate(-45deg);
+    animation: memory-heart-beat 1.6s ease-in-out infinite;
+}
+
+.css-heart::before,
+.css-heart::after {
+    content: '';
+    position: absolute;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background-color: inherit;
+}
+
+.css-heart::before {
+    top: -6px;
+    left: 0;
+}
+
+.css-heart::after {
+    top: 0;
+    left: 6px;
+}
+
+.css-heart.heart-gold {
+    background-color: var(--gold-main);
+    width: 15px;
+    height: 15px;
+    animation-delay: 0.25s;
+}
+
+.css-heart.heart-gold::before,
+.css-heart.heart-gold::after {
+    width: 15px;
+    height: 15px;
+}
+
+.css-heart.heart-rose {
+    background-color: #e11d48;
+    animation-delay: 0.5s;
+}
+
+@keyframes memory-heart-beat {
+    0%, 100% {
+        transform: rotate(-45deg) scale(1);
+    }
+    50% {
+        transform: rotate(-45deg) scale(1.18);
+    }
+}
+
+.memory-photo-frame {
+    position: relative;
+    width: 100%;
+    max-width: 310px;
+    padding: 10px 10px 14px;
+    background: #ffffff;
+    border: 1.5px solid var(--gold-rich);
+    border-radius: 8px;
+    box-shadow: 0 12px 24px rgba(69, 10, 10, 0.22);
+}
+
+.memory-photo-frame img {
+    display: block;
+    width: 100%;
+    max-height: 340px;
+    object-fit: cover;
+    border-radius: 5px;
+}
+
+.memory-corner-heart {
+    position: absolute;
+    z-index: 3;
+    pointer-events: none;
+}
+
+.memory-corner-heart.top-left {
+    top: 2px;
+    left: 2px;
+}
+
+.memory-corner-heart.top-right {
+    top: 2px;
+    right: 2px;
+}
+
+.memory-corner-heart.bottom-left {
+    bottom: 6px;
+    left: 2px;
+}
+
+.memory-corner-heart.bottom-right {
+    bottom: 6px;
+    right: 2px;
+}
+
+.memory-caption {
+    font-size: 0.92rem;
+    font-weight: 600;
+    line-height: 1.45;
+    color: #450a0a;
+    max-width: 340px;
 }
 
 /* Tarjeta musical y mensaje de candado dentro del modal */
