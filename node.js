@@ -9,6 +9,16 @@ document.addEventListener('DOMContentLoaded', () => {
     const totalDays = 31;
     const specialDays = [24, 25, 31];
 
+    let activeDiscAudio = null;
+
+    function stopActiveDiscAudio() {
+        if (activeDiscAudio) {
+            activeDiscAudio.pause();
+            activeDiscAudio.currentTime = 0;
+            activeDiscAudio = null;
+        }
+    }
+
     // Determina si el día de diciembre ya llegó según la fecha actual
     function isDayUnlocked(day) {
         const now = new Date();
@@ -41,6 +51,13 @@ document.addEventListener('DOMContentLoaded', () => {
             image: 'Made.jpg',
             alt: 'Recuerdo de Madelein y su esposhito abrazados',
             caption: 'Jsjsjs nos vio la milena ese dia, y la maite nos saco foto jsjsjs, hay amor..... pasamos por muchas cosas y epocas jsjsjs, te dejo la foto de regalo para este tercer dia jsjsjs. Muak TI AMO'
+        },
+        4: {
+            type: 'vinyl',
+            heading: 'VEO EN TI LA LUZ',
+            sublabel: 'Toca el disco para reproducirlo mi vida.',
+            audioSrc: 'Veo en ti la luz.mp3',
+            message: 'Siempre quise cantar contigo esta cancion, asi que aprende la cancion para cantarlo un dia mi amor jsjsjs.'
         }
     };
 
@@ -289,8 +306,36 @@ document.addEventListener('DOMContentLoaded', () => {
 
     calendarGrid.appendChild(sceneSlot);
 
+    // Lanza corazones flotantes alrededor del disco grande al presionarlo
+    function spawnDiscHearts(stageEl) {
+        const colors = ['#dc2626', '#eab308', '#e11d48', '#f43f5e'];
+        const count = 14;
+
+        for (let i = 0; i < count; i++) {
+            const heart = document.createElement('span');
+            heart.className = 'disc-floating-heart';
+            heart.setAttribute('aria-hidden', 'true');
+
+            const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.35;
+            const distance = 75 + Math.random() * 68;
+            const tx = Math.cos(angle) * distance;
+            const ty = Math.sin(angle) * distance - 28;
+            const scale = 0.75 + Math.random() * 0.65;
+            const color = colors[i % colors.length];
+
+            heart.style.setProperty('--tx', `${tx.toFixed(1)}px`);
+            heart.style.setProperty('--ty', `${ty.toFixed(1)}px`);
+            heart.style.setProperty('--h-scale', scale.toFixed(2));
+            heart.style.backgroundColor = color;
+
+            stageEl.appendChild(heart);
+            setTimeout(() => heart.remove(), 1150);
+        }
+    }
+
     // 3. Renderizar contenido del modal según el día
     function renderDayContent(day) {
+        stopActiveDiscAudio();
         modalContent.innerHTML = '';
         const item = giftItems[day];
         if (!item) return;
@@ -392,6 +437,72 @@ document.addEventListener('DOMContentLoaded', () => {
 
             card.append(headingEl, topHearts, frameEl, captionEl);
             modalContent.appendChild(card);
+        } else if (item.type === 'vinyl') {
+            const card = document.createElement('div');
+            card.className = 'vinyl-gift-card';
+
+            const headingEl = document.createElement('h2');
+            headingEl.className = 'vinyl-heading';
+            headingEl.textContent = item.heading;
+
+            const sublabelEl = document.createElement('span');
+            sublabelEl.className = 'vinyl-sublabel';
+            sublabelEl.textContent = item.sublabel;
+
+            const stageEl = document.createElement('div');
+            stageEl.className = 'vinyl-stage';
+
+            const discBtn = document.createElement('button');
+            discBtn.type = 'button';
+            discBtn.className = 'vinyl-disc-btn';
+            discBtn.setAttribute('aria-label', 'Reproducir canción y soltar corazones');
+            discBtn.innerHTML = `
+                <span class="vinyl-label-center">
+                    <span class="vinyl-center-heart" aria-hidden="true"></span>
+                    <span class="vinyl-state-text">TOCAR</span>
+                </span>
+            `;
+
+            const audioEl = document.createElement('audio');
+            audioEl.src = item.audioSrc;
+            audioEl.preload = 'auto';
+            activeDiscAudio = audioEl;
+
+            const stateTextEl = discBtn.querySelector('.vinyl-state-text');
+
+            const syncPlayingUI = (playing) => {
+                discBtn.classList.toggle('is-playing', playing);
+                if (stateTextEl) {
+                    stateTextEl.textContent = playing ? 'SONANDO' : 'TOCAR';
+                }
+            };
+
+            discBtn.addEventListener('click', () => {
+                spawnDiscHearts(stageEl);
+
+                if (audioEl.paused) {
+                    audioEl.play().then(() => {
+                        syncPlayingUI(true);
+                    }).catch(() => {
+                        syncPlayingUI(false);
+                    });
+                } else {
+                    audioEl.pause();
+                    syncPlayingUI(false);
+                }
+            });
+
+            audioEl.addEventListener('ended', () => {
+                syncPlayingUI(false);
+            });
+
+            const messageEl = document.createElement('p');
+            messageEl.className = 'vinyl-message';
+            messageEl.textContent = item.message;
+
+            stageEl.append(discBtn, audioEl);
+            card.append(headingEl, sublabelEl, stageEl, messageEl);
+            modalContent.appendChild(card);
         }
     }
 
@@ -437,6 +548,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // 6. Cerrar la ventana modal con sonido suave de cierre
     function closeGiftModal() {
+        stopActiveDiscAudio();
         if (modal.classList.contains('active')) {
             softSound.playClose();
         }

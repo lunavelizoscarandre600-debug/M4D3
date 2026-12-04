@@ -1025,6 +1025,203 @@ html, body {
     max-width: 340px;
 }
 
+/* =========================================================
+   DISCO GRANDE INTERACTIVO CON CORAZONES (DÍA 4)
+   ========================================================= */
+.vinyl-gift-card {
+    position: relative;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 0.75rem;
+    padding: 0.45rem 0.25rem 0.25rem;
+}
+
+.vinyl-heading {
+    font-size: 1.2rem;
+    font-weight: 800;
+    letter-spacing: 0.16em;
+    color: #7f1d1d;
+    text-transform: uppercase;
+}
+
+.vinyl-sublabel {
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    color: #92400e;
+    text-transform: uppercase;
+}
+
+.vinyl-stage {
+    position: relative;
+    width: 220px;
+    height: 220px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0.35rem 0;
+}
+
+.vinyl-disc-btn {
+    position: relative;
+    z-index: 2;
+    width: 196px;
+    height: 196px;
+    border-radius: 50%;
+    border: 3px solid var(--gold-rich);
+    background:
+        radial-gradient(circle at center,
+            transparent 0 28%,
+            rgba(255, 255, 255, 0.08) 29%,
+            rgba(255, 255, 255, 0.02) 31%,
+            transparent 33%,
+            rgba(255, 255, 255, 0.07) 44%,
+            transparent 46%,
+            rgba(255, 255, 255, 0.07) 58%,
+            transparent 60%,
+            rgba(255, 255, 255, 0.06) 72%,
+            transparent 74%
+        ),
+        conic-gradient(from 35deg, #240609, #450a0a, #1c0507, #5c0d12, #240609);
+    box-shadow: 0 14px 28px rgba(36, 6, 9, 0.38), 0 0 18px rgba(212, 175, 55, 0.3);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.vinyl-disc-btn:hover {
+    transform: scale(1.03);
+    box-shadow: 0 16px 32px rgba(36, 6, 9, 0.45), 0 0 24px rgba(234, 179, 8, 0.5);
+}
+
+.vinyl-disc-btn:active {
+    transform: scale(0.97);
+}
+
+.vinyl-disc-btn.is-playing {
+    animation: vinyl-spin 5.5s linear infinite;
+    box-shadow: 0 16px 34px rgba(127, 29, 29, 0.45), 0 0 26px rgba(254, 240, 138, 0.65);
+}
+
+@keyframes vinyl-spin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+}
+
+.vinyl-label-center {
+    width: 72px;
+    height: 72px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #dc2626, #7f1d1d);
+    border: 2px solid var(--gold-light);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.35);
+}
+
+.vinyl-center-heart {
+    position: relative;
+    width: 12px;
+    height: 12px;
+    background-color: var(--gold-light);
+    transform: rotate(-45deg);
+    margin-top: 2px;
+}
+
+.vinyl-center-heart::before,
+.vinyl-center-heart::after {
+    content: '';
+    position: absolute;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background-color: inherit;
+}
+
+.vinyl-center-heart::before {
+    top: -6px;
+    left: 0;
+}
+
+.vinyl-center-heart::after {
+    top: 0;
+    left: 6px;
+}
+
+.vinyl-state-text {
+    font-size: 0.64rem;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    color: #ffffff;
+    margin-top: 3px;
+}
+
+.disc-floating-heart {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 14px;
+    height: 14px;
+    z-index: 4;
+    pointer-events: none;
+    transform: translate(-50%, -50%) rotate(-45deg) scale(0.4);
+    animation: disc-heart-burst 1.15s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.disc-floating-heart::before,
+.disc-floating-heart::after {
+    content: '';
+    position: absolute;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background-color: inherit;
+}
+
+.disc-floating-heart::before {
+    top: -7px;
+    left: 0;
+}
+
+.disc-floating-heart::after {
+    top: 0;
+    left: 7px;
+}
+
+@keyframes disc-heart-burst {
+    0% {
+        opacity: 1;
+        transform: translate(-50%, -50%) rotate(-45deg) scale(0.45);
+    }
+    70% {
+        opacity: 0.95;
+    }
+    100% {
+        opacity: 0;
+        transform: translate(calc(-50% + var(--tx)), calc(-50% + var(--ty))) rotate(-45deg) scale(var(--h-scale, 1));
+    }
+}
+
+.vinyl-message {
+    font-size: 0.96rem;
+    font-weight: 700;
+    line-height: 1.5;
+    color: #450a0a;
+    max-width: 360px;
+    padding: 0.65rem 0.85rem;
+    background: rgba(254, 240, 138, 0.25);
+    border: 1px solid rgba(212, 175, 55, 0.5);
+    border-radius: 8px;
+}
+
 /* Tarjeta musical y mensaje de candado dentro del modal */
 .song-gift-card,
 .locked-gift-card {
@@ -1119,5 +1316,15 @@ html, body {
 
     .modal-card {
         padding: 1.5rem 1.25rem;
+    }
+
+    .vinyl-stage {
+        width: 190px;
+        height: 190px;
+    }
+
+    .vinyl-disc-btn {
+        width: 168px;
+        height: 168px;
     }
 }
