@@ -55,9 +55,21 @@ document.addEventListener('DOMContentLoaded', () => {
         4: {
             type: 'vinyl',
             heading: 'VEO EN TI LA LUZ',
-            sublabel: 'Toca el disco para reproducirlo mi vida.',
+            sublabel: 'Toca el disco para reproducir y soltar corazones',
             audioSrc: 'Veo en ti la luz.mp3',
-            message: 'Siempre quise cantar contigo esta cancion, asi que aprende la cancion para cantarlo un dia mi amor jsjsjs.'
+            message: 'Siempre quise cantar contigo esta cancion, asi que aprende la cancion para cantarlo un dia mi amor'
+        },
+        5: {
+            type: 'poem',
+            tag: 'UN POEMA NAVIDEÑO PARA MI NIÑA HERMOSA',
+            title: 'La maravilla de mi Navidad',
+            verses: [
+                'Dice el muérdago que hoy hay maravilla,\nque anda suelta una reina de encanto sin igual,\ncon esa sonrisa que brilla más que luces\ny un toque travieso que sabe a Navidad.',
+                'Qué culpa me tienes si eres tan bonita,\nni Papá Noel tiene un regalo igual,\nsi hasta cuando frunces tantito el ceño\npareces duendecita de cuento invernal.',
+                'Tienes esa gracia que nadie replica,\nuna dulzura que causa alboroto,\ny en cada detalle tan linda te miras\nque ni la nieve cae tan bonito.',
+                'Hermosa por fuera, preciosa por dentro,\nmi niña bonita, mi dulce tentación,\nqué lindo tenerte brillando en diciembre\nhaciendo más bella toda esta Navidad.'
+            ],
+            signature: 'Con todo mi cariño, tu esposhito.'
         }
     };
 
@@ -502,6 +514,45 @@ document.addEventListener('DOMContentLoaded', () => {
 
             stageEl.append(discBtn, audioEl);
             card.append(headingEl, sublabelEl, stageEl, messageEl);
+            modalContent.appendChild(card);
+        } else if (item.type === 'poem') {
+            const card = document.createElement('div');
+            card.className = 'poem-gift-card';
+
+            const ornamentRow = document.createElement('div');
+            ornamentRow.className = 'poem-holly-row';
+            ornamentRow.setAttribute('aria-hidden', 'true');
+            ornamentRow.innerHTML = `
+                <span class="poem-star"></span>
+                <span class="poem-berry"></span>
+                <span class="poem-berry berry-center"></span>
+                <span class="poem-berry"></span>
+                <span class="poem-star"></span>
+            `;
+
+            const tagEl = document.createElement('span');
+            tagEl.className = 'poem-tag';
+            tagEl.textContent = item.tag;
+
+            const titleEl = document.createElement('h2');
+            titleEl.className = 'poem-title';
+            titleEl.textContent = item.title;
+
+            const stanzasEl = document.createElement('div');
+            stanzasEl.className = 'poem-stanzas';
+
+            item.verses.forEach((verseText) => {
+                const pEl = document.createElement('p');
+                pEl.className = 'poem-stanza';
+                pEl.textContent = verseText;
+                stanzasEl.appendChild(pEl);
+            });
+
+            const sigEl = document.createElement('p');
+            sigEl.className = 'poem-signature';
+            sigEl.textContent = item.signature;
+
+            card.append(ornamentRow, tagEl, titleEl, stanzasEl, sigEl);
             modalContent.appendChild(card);
         }
     }
