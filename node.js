@@ -70,6 +70,15 @@ document.addEventListener('DOMContentLoaded', () => {
                 'Hermosa por fuera, preciosa por dentro,\nmi niña bonita, mi dulce tentación,\nqué lindo tenerte brillando en diciembre\nhaciendo más bella toda esta Navidad.'
             ],
             signature: 'Con todo mi cariño, tu esposhito.'
+        },
+        6: {
+            type: 'coupon',
+            storageKey: 'made_xmas_coupon_day_6',
+            tag: 'VALE NAVIDEÑO ESPECIAL',
+            title: 'VALE POR UNOS HELADOS',
+            validity: 'VÁLIDO SOLO ESTE MARTES 8 DE DICIEMBRE',
+            description: 'Este cupón es tu pase oficial para que tu esposhito te invite los helados que quieras este martes, mi amor. ¡Nos vemos el martes para disfrutarlos juntos!',
+            code: 'HELADOS-MARTES-08'
         }
     };
 
@@ -554,6 +563,78 @@ document.addEventListener('DOMContentLoaded', () => {
 
             card.append(ornamentRow, tagEl, titleEl, stanzasEl, sigEl);
             modalContent.appendChild(card);
+        } else if (item.type === 'coupon') {
+            const isRedeemed = localStorage.getItem(item.storageKey) === 'true';
+
+            const ticket = document.createElement('div');
+            ticket.className = 'coupon-ticket-card';
+            if (isRedeemed) {
+                ticket.classList.add('is-redeemed');
+            }
+
+            const topBadge = document.createElement('span');
+            topBadge.className = 'coupon-tag';
+            topBadge.textContent = item.tag;
+
+            const iceCreamBadge = document.createElement('div');
+            iceCreamBadge.className = 'coupon-icecream-badge';
+            iceCreamBadge.setAttribute('aria-hidden', 'true');
+            iceCreamBadge.innerHTML = `
+                <svg viewBox="0 0 64 64" class="icecream-svg">
+                    <polygon points="22,34 42,34 32,60" fill="#d97706" stroke="#92400e" stroke-width="2" />
+                    <line x1="25" y1="40" x2="38" y2="44" stroke="#92400e" stroke-width="1.5" />
+                    <line x1="39" y1="40" x2="26" y2="44" stroke="#92400e" stroke-width="1.5" />
+                    <line x1="28" y1="48" x2="36" y2="51" stroke="#92400e" stroke-width="1.5" />
+                    <circle cx="25" cy="27" r="10" fill="#fda4af" />
+                    <circle cx="39" cy="27" r="10" fill="#fef08a" />
+                    <circle cx="32" cy="19" r="11" fill="#ffffff" />
+                    <circle cx="32" cy="8" r="3.5" fill="#dc2626" />
+                </svg>
+            `;
+
+            const titleEl = document.createElement('h2');
+            titleEl.className = 'coupon-title';
+            titleEl.textContent = item.title;
+
+            const validityEl = document.createElement('div');
+            validityEl.className = 'coupon-validity-pill';
+            validityEl.textContent = item.validity;
+
+            const descEl = document.createElement('p');
+            descEl.className = 'coupon-desc';
+            descEl.textContent = item.description;
+
+            const tearLine = document.createElement('div');
+            tearLine.className = 'coupon-tear-line';
+            tearLine.innerHTML = `<span>${item.code}</span>`;
+
+            const redeemBtn = document.createElement('button');
+            redeemBtn.type = 'button';
+            redeemBtn.className = 'coupon-redeem-btn';
+
+            const updateCouponButton = (redeemed) => {
+                ticket.classList.toggle('is-redeemed', redeemed);
+                redeemBtn.textContent = redeemed
+                    ? 'CANJEADO — HELADOS ESTE MARTES'
+                    : 'MARCAR COMO CANJEADO';
+            };
+
+            updateCouponButton(isRedeemed);
+
+            redeemBtn.addEventListener('click', () => {
+                const currentlyRedeemed = localStorage.getItem(item.storageKey) === 'true';
+                const nextState = !currentlyRedeemed;
+                localStorage.setItem(item.storageKey, String(nextState));
+                updateCouponButton(nextState);
+                if (nextState) {
+                    softSound.playOpen();
+                } else {
+                    softSound.playClose();
+                }
+            });
+
+            ticket.append(topBadge, iceCreamBadge, titleEl, validityEl, descEl, tearLine, redeemBtn);
+            modalContent.appendChild(ticket);
         }
     }
 
