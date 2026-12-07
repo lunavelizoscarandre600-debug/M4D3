@@ -1444,6 +1444,167 @@ html, body {
     color: #fef08a;
 }
 
+/* =========================================================
+   MINI TRIVIA JUGUETONA (DÍA 7)
+   ========================================================= */
+.trivia-gift-card {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 0.65rem;
+    padding: 0.5rem 0.25rem;
+}
+
+.trivia-tag {
+    font-size: 0.68rem;
+    font-weight: 800;
+    letter-spacing: 0.22em;
+    color: #92400e;
+    text-transform: uppercase;
+}
+
+.trivia-title {
+    font-size: 1.18rem;
+    font-weight: 800;
+    color: #7f1d1d;
+    line-height: 1.3;
+}
+
+.trivia-intro {
+    font-size: 0.88rem;
+    color: #450a0a;
+    opacity: 0.9;
+}
+
+.trivia-progress {
+    margin-top: 0.15rem;
+    padding: 0.25rem 0.8rem;
+    border-radius: 999px;
+    background: rgba(185, 28, 28, 0.1);
+    border: 1px solid rgba(212, 175, 55, 0.6);
+    font-size: 0.7rem;
+    font-weight: 800;
+    letter-spacing: 0.16em;
+    color: #7f1d1d;
+}
+
+.trivia-question-box {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.75rem;
+    margin-top: 0.25rem;
+}
+
+.trivia-prompt {
+    font-size: 0.98rem;
+    font-weight: 700;
+    color: #450a0a;
+    line-height: 1.45;
+    max-width: 390px;
+}
+
+.trivia-options {
+    width: 100%;
+    max-width: 380px;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.trivia-option-btn {
+    width: 100%;
+    padding: 0.68rem 1rem;
+    border-radius: 10px;
+    border: 1.5px solid rgba(153, 27, 27, 0.28);
+    background: #ffffff;
+    color: #450a0a;
+    font-size: 0.88rem;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 3px 8px rgba(69, 10, 10, 0.08);
+    transition: transform 0.18s ease, border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.trivia-option-btn:hover {
+    transform: translateY(-1px);
+    border-color: var(--gold-rich);
+    background: #fffbeb;
+}
+
+.trivia-option-btn.is-correct {
+    background: linear-gradient(135deg, #15803d, #166534);
+    border-color: var(--gold-light);
+    color: #ffffff;
+}
+
+.trivia-option-btn.is-wrong {
+    background: #fee2e2;
+    border-color: #dc2626;
+    color: #991b1b;
+}
+
+.trivia-feedback {
+    min-height: 1.25rem;
+    font-size: 0.86rem;
+    font-weight: 700;
+    line-height: 1.4;
+    max-width: 370px;
+}
+
+.trivia-feedback.is-ok {
+    color: #15803d;
+}
+
+.trivia-feedback.is-retry {
+    color: #b91c1c;
+}
+
+.trivia-next-btn,
+.trivia-restart-btn {
+    padding: 0.65rem 1.35rem;
+    border-radius: 25px;
+    border: 1.5px solid var(--gold-rich);
+    background: linear-gradient(135deg, #b91c1c, #7f1d1d);
+    color: #ffffff;
+    font-size: 0.76rem;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    cursor: pointer;
+    box-shadow: 0 6px 16px rgba(127, 29, 29, 0.25);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.trivia-next-btn:hover,
+.trivia-restart-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 20px rgba(127, 29, 29, 0.35);
+}
+
+.trivia-finish-box {
+    width: 100%;
+    max-width: 380px;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.9rem;
+    padding: 1.1rem 1rem;
+    background:
+        radial-gradient(circle at top right, rgba(254, 240, 138, 0.38), transparent 55%),
+        linear-gradient(180deg, #fffaf0 0%, #ffe4e6 100%);
+    border: 1.5px solid var(--gold-rich);
+    border-radius: 12px;
+}
+
+.trivia-finish-message {
+    font-size: 0.96rem;
+    font-weight: 700;
+    line-height: 1.55;
+    color: #450a0a;
+}
+
 /* Tarjeta musical y mensaje de candado dentro del modal */
 .song-gift-card,
 .locked-gift-card {

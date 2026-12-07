@@ -79,6 +79,48 @@ document.addEventListener('DOMContentLoaded', () => {
             validity: 'VÁLIDO SOLO ESTE MARTES 8 DE DICIEMBRE',
             description: 'Este cupón es tu pase oficial para que tu esposhito te invite los helados que quieras este martes, mi amor. ¡Nos vemos el martes para disfrutarlos juntos!',
             code: 'HELADOS-MARTES-08'
+        },
+        7: {
+            type: 'trivia',
+            tag: 'MINI TRIVIA JUGUETONA',
+            title: '¿QUÉ TANTO CONOCES A TU ESPOSHITO?',
+            intro: 'A ver, mi niña hermosa, respondamos estas tres preguntitas rapiditas...',
+            questions: [
+                {
+                    prompt: '1. ¿Cuál es la fecha exacta de nuestro aniversario?',
+                    options: [
+                        '14 de febrero',
+                        '20 de septiembre',
+                        '25 de diciembre'
+                    ],
+                    correctIndex: 1,
+                    feedbackOk: '¡Esooo! 20 de septiembre, un día que nunca olvidaré mi amor.',
+                    feedbackRetry: 'Casi mi vida, piénsalo bien... ¡es el 20 de septiembre!'
+                },
+                {
+                    prompt: '2. ¿Cómo me llamas tú con tanto cariño?',
+                    options: [
+                        'Esposhito',
+                        'Don serio',
+                        'Vecino'
+                    ],
+                    correctIndex: 0,
+                    feedbackOk: '¡Obvio! Soy tu esposhito y me encanta escuchártelo decir.',
+                    feedbackRetry: 'Mmm no creo que me digas así... ¡es esposhito!'
+                },
+                {
+                    prompt: '3. ¿Qué pasa cuando apareces tú mientras estoy distraído o pensando en mil cosas?',
+                    options: [
+                        'Sigo pensando en lo mismo',
+                        'Me desconecto de todo y me derrito por ti',
+                        'Me pongo a dormir'
+                    ],
+                    correctIndex: 1,
+                    feedbackOk: '¡Exacto! Con una sola sonrisa tuya se me olvida todo lo demás.',
+                    feedbackRetry: '¡Nope! Lo que pasa es que me derrito por mi niña hermosa.'
+                }
+            ],
+            finalMessage: '¡Aprobada con honores, mi amor! Gracias por hacer cada día tan especial a tu lado. Te amo muchísimo.'
         }
     };
 
@@ -635,6 +677,124 @@ document.addEventListener('DOMContentLoaded', () => {
 
             ticket.append(topBadge, iceCreamBadge, titleEl, validityEl, descEl, tearLine, redeemBtn);
             modalContent.appendChild(ticket);
+        } else if (item.type === 'trivia') {
+            const card = document.createElement('div');
+            card.className = 'trivia-gift-card';
+
+            const tagEl = document.createElement('span');
+            tagEl.className = 'trivia-tag';
+            tagEl.textContent = item.tag;
+
+            const titleEl = document.createElement('h2');
+            titleEl.className = 'trivia-title';
+            titleEl.textContent = item.title;
+
+            const introEl = document.createElement('p');
+            introEl.className = 'trivia-intro';
+            introEl.textContent = item.intro;
+
+            const progressEl = document.createElement('div');
+            progressEl.className = 'trivia-progress';
+
+            const questionBox = document.createElement('div');
+            questionBox.className = 'trivia-question-box';
+
+            const promptEl = document.createElement('p');
+            promptEl.className = 'trivia-prompt';
+
+            const optionsList = document.createElement('div');
+            optionsList.className = 'trivia-options';
+
+            const feedbackEl = document.createElement('p');
+            feedbackEl.className = 'trivia-feedback';
+
+            const nextBtn = document.createElement('button');
+            nextBtn.type = 'button';
+            nextBtn.className = 'trivia-next-btn';
+            nextBtn.style.display = 'none';
+
+            const finishBox = document.createElement('div');
+            finishBox.className = 'trivia-finish-box';
+            finishBox.style.display = 'none';
+
+            const finishMsgEl = document.createElement('p');
+            finishMsgEl.className = 'trivia-finish-message';
+            finishMsgEl.textContent = item.finalMessage;
+
+            const restartBtn = document.createElement('button');
+            restartBtn.type = 'button';
+            restartBtn.className = 'trivia-restart-btn';
+            restartBtn.textContent = 'JUGAR DE NUEVO';
+
+            finishBox.append(finishMsgEl, restartBtn);
+            questionBox.append(promptEl, optionsList, feedbackEl, nextBtn);
+            card.append(tagEl, titleEl, introEl, progressEl, questionBox, finishBox);
+            modalContent.appendChild(card);
+
+            let currentIdx = 0;
+            let answeredCorrectly = false;
+
+            const renderQuestion = (idx) => {
+                const q = item.questions[idx];
+                answeredCorrectly = false;
+                progressEl.textContent = `PREGUNTA ${idx + 1} DE ${item.questions.length}`;
+                promptEl.textContent = q.prompt;
+                feedbackEl.textContent = '';
+                feedbackEl.className = 'trivia-feedback';
+                nextBtn.style.display = 'none';
+                optionsList.innerHTML = '';
+
+                q.options.forEach((optText, optIdx) => {
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.className = 'trivia-option-btn';
+                    btn.textContent = optText;
+
+                    btn.addEventListener('click', () => {
+                        if (answeredCorrectly) return;
+
+                        if (optIdx === q.correctIndex) {
+                            answeredCorrectly = true;
+                            btn.classList.add('is-correct');
+                            feedbackEl.textContent = q.feedbackOk;
+                            feedbackEl.className = 'trivia-feedback is-ok';
+                            softSound.playOpen();
+
+                            const isLast = idx === item.questions.length - 1;
+                            nextBtn.textContent = isLast ? 'VER SORPRESA FINAL' : 'SIGUIENTE PREGUNTA';
+                            nextBtn.style.display = 'inline-block';
+                        } else {
+                            btn.classList.add('is-wrong');
+                            feedbackEl.textContent = q.feedbackRetry;
+                            feedbackEl.className = 'trivia-feedback is-retry';
+                            softSound.playClose();
+                        }
+                    });
+
+                    optionsList.appendChild(btn);
+                });
+            };
+
+            nextBtn.addEventListener('click', () => {
+                if (currentIdx < item.questions.length - 1) {
+                    currentIdx += 1;
+                    renderQuestion(currentIdx);
+                } else {
+                    questionBox.style.display = 'none';
+                    progressEl.textContent = '¡TRIVIA COMPLETADA!';
+                    finishBox.style.display = 'flex';
+                    softSound.playOpen();
+                }
+            });
+
+            restartBtn.addEventListener('click', () => {
+                currentIdx = 0;
+                finishBox.style.display = 'none';
+                questionBox.style.display = 'flex';
+                renderQuestion(0);
+            });
+
+            renderQuestion(0);
         }
     }
 
