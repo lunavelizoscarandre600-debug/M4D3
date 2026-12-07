@@ -82,9 +82,9 @@ document.addEventListener('DOMContentLoaded', () => {
         },
         7: {
             type: 'trivia',
-            tag: 'MINI TRIVIA JUGUETONA',
+            tag: 'JUEGUITO JSJSJS',
             title: '¿QUÉ TANTO CONOCES A TU ESPOSHITO?',
-            intro: 'A ver, mi niña hermosa, respondamos estas tres preguntitas rapiditas...',
+            intro: 'A ver, mi niña hermosa, respondamos estas tres preguntitas jsjsjs...',
             questions: [
                 {
                     prompt: '1. ¿Cuál es la fecha exacta de nuestro aniversario?',
@@ -95,7 +95,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     ],
                     correctIndex: 1,
                     feedbackOk: '¡Esooo! 20 de septiembre, un día que nunca olvidaré mi amor.',
-                    feedbackRetry: 'Casi mi vida, piénsalo bien... ¡es el 20 de septiembre!'
+                    feedbackRetry: 'Casi mi amor, piénsalo bien... ¡es el 20 de septiembre!'
                 },
                 {
                     prompt: '2. ¿Cómo me llamas tú con tanto cariño?',
@@ -105,8 +105,8 @@ document.addEventListener('DOMContentLoaded', () => {
                         'Vecino'
                     ],
                     correctIndex: 0,
-                    feedbackOk: '¡Obvio! Soy tu esposhito y me encanta escuchártelo decir.',
-                    feedbackRetry: 'Mmm no creo que me digas así... ¡es esposhito!'
+                    feedbackOk: '¡Obvio! Soy tu esposhito y me encanta escuchárte decirlo.',
+                    feedbackRetry: 'A quien le diras asi no?'
                 },
                 {
                     prompt: '3. ¿Qué pasa cuando apareces tú mientras estoy distraído o pensando en mil cosas?',
@@ -120,7 +120,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     feedbackRetry: '¡Nope! Lo que pasa es que me derrito por mi niña hermosa.'
                 }
             ],
-            finalMessage: '¡Aprobada con honores, mi amor! Gracias por hacer cada día tan especial a tu lado. Te amo muchísimo.'
+            finalMessage: '¡Aprobada con honores, mi amor! Gracias por hacer cada día tan especial a tu lado. Te amo muchísimo mi niña MUAK.'
         }
     };
 
